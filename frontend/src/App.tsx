@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './App.css';
+import { getTodos, createTodo, updateCompletion, deleteTodo as deleteTodoApi } from './services/api';
 import TodoInput from './components/TodoInput';
 import TodoItem from './components/TodoItem';
 
@@ -22,11 +23,8 @@ function App() {
 
   const fetchTodos = async () => {
     try {
-      const response = await fetch('http://localhost:8000/todos');
-      if (response.ok) {
-        const data = await response.json();
-        setTodos(data);
-      }
+      const data = await getTodos();
+      setTodos(data);
     } catch (error) {
       console.error('Error fetching todos:', error);
     } finally {
@@ -36,40 +34,39 @@ function App() {
 
   const addTodo = async (content: string) => {
     try {
-      const response = await fetch('http://localhost:8000/todos', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          content,
-          is_completed: false,
-        }),
-      });
-
-      if (response.ok) {
-        const newTodo = await response.json();
-        setTodos([...todos, newTodo.todo]);
+      const response = await createTodo(content);
+      if (response.todo) {
+        setTodos([...todos, response.todo]);
       }
     } catch (error) {
       console.error('Error adding todo:', error);
     }
   };
 
-  const toggleComplete = (id: number) => {
-    setTodos(todos.map(todo =>
-      todo.id === id ? { ...todo, is_completed: !todo.is_completed } : todo
-    ));
+  const toggleComplete = async (id: number) => {
+    try {
+      await updateCompletion(id);
+      setTodos(todos.map(todo =>
+        todo.id === id ? { ...todo, is_completed: !todo.is_completed } : todo
+      ));
+    } catch (error) {
+      console.error('Error updating todo:', error);
+    }
   };
 
-  const deleteTodo = (id: number) => {
-    setTodos(todos.filter(todo => todo.id !== id));
+  const deleteTodo = async (id: number) => {
+    try {
+      await deleteTodoApi(id);
+      setTodos(todos.filter(todo => todo.id !== id));
+    } catch (error) {
+      console.error('Error deleting todo:', error);
+    }
   };
 
   return (
     <div className="App">
       <header className="App-header">
-        <h1>Todo App</h1>
+        <h1>Todo List</h1>
       </header>
       
       <main className="App-main">
