@@ -32,7 +32,7 @@ def read_root():
 
 @app.get("/todos")
 def get_todos(db: Session = Depends(get_db)):
-    todos = db.query(Todo).all()
+    todos = db.query(Todo).order_by(Todo.created_at.asc()).all()
     return todos
 
 @app.get("/todos/{id}")
@@ -52,7 +52,7 @@ def create_todo(todo: TodoCreate, db: Session = Depends(get_db)):
     db.refresh(new_todo)
     return {"message": "Todo created!", "todo": new_todo}
 
-@app.patch("/todos/{id}")
+@app.patch("/todos/{id}/completion")
 def update_completion(id: int, db: Session = Depends(get_db)):
     todo = db.query(Todo).filter(Todo.id == id).first()
     if not todo:
